@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OralNeed — Triagem Estomatológica & Apoio Clínico</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bordo-primary: #6b0505;
+      --bordo-dark: #4a0303;
+      --bordo-light: #8f1111;
+      --bordo-soft: #fdf2f2;
+      --bordo-border: #f3d4d4;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #faf8f8;
+      color: #1f1717;
+    }
+    .bg-bordo { background-color: var(--bordo-primary); }
+    .bg-bordo-dark { background-color: var(--bordo-dark); }
+    .bg-bordo-soft { background-color: var(--bordo-soft); }
+    .text-bordo { color: var(--bordo-primary); }
+    .border-bordo { border-color: var(--bordo-primary); }
+    .border-bordo-subtle { border-color: var(--bordo-border); }
+    .hover\:bg-bordo-dark:hover { background-color: var(--bordo-dark); }
+    
+    /* Custom Radio & Checkbox Cards */
+    .option-card {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .option-card:hover {
+      border-color: var(--bordo-primary);
+      background-color: var(--bordo-soft);
+    }
+    .option-card.selected {
+      border-color: var(--bordo-primary);
+      background-color: var(--bordo-soft);
+      box-shadow: 0 0 0 2px var(--bordo-primary);
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printable-report, #printable-report * {
+        visibility: visible;
+      }
+      #printable-report {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header / Navbar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-bordo-subtle shadow-sm no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
+      <!-- Logomarca Oficial ON -->
+      <a href="#" onclick="switchTab('inicio'); return false;" class="flex items-center gap-3 group">
+        <div class="w-12 h-12 rounded-xl bg-bordo flex items-center justify-center shadow-md group-hover:bg-bordo-dark transition">
+          <svg width="34" height="34" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="24" cy="32" r="13" stroke="#FFFFFF" stroke-width="5.5"/>
+            <path d="M35 45V19L51 45V19" stroke="#F8D7DA" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="24" cy="32" r="4" fill="#F8D7DA"/>
+          </svg>
+        </div>
+        <div>
+          <span class="text-2xl font-extrabold tracking-tight text-bordo">Oral<span class="text-stone-800">Need</span></span>
+          <span class="block text-[11px] font-medium text-stone-500 uppercase tracking-wider">Estomatologia & Triagem Digital</span>
+        </div>
+      </a>
+
+      <!-- Navigation Links -->
+      <nav class="hidden md:flex items-center gap-1 bg-stone-100 p-1.5 rounded-xl">
+        <button onclick="switchTab('inicio')" id="nav-inicio" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition bg-bordo text-white">Início</button>
+        <button onclick="switchTab('triagem')" id="nav-triagem" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold text-stone-600 hover:text-bordo transition">Triagem em 5 Etapas</button>
+        <button onclick="switchTab('atlas')" id="nav-atlas" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold text-stone-600 hover:text-bordo transition">Atlas de Lesões</button>
+        <button onclick="switchTab('autoexame')" id="nav-autoexame" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold text-stone-600 hover:text-bordo transition">Guia de Autoexame</button>
+      </nav>
+
+      <!-- CTA Header -->
+      <div class="flex items-center gap-2">
+        <button onclick="switchTab('triagem')" class="bg-bordo hover:bg-bordo-dark text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-2">
+          <span>Iniciar Triagem</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav -->
+    <div class="md:hidden flex border-t border-stone-200 bg-white overflow-x-auto px-2 py-2 gap-1">
+      <button onclick="switchTab('inicio')" id="mnav-inicio" class="flex-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-bordo text-white">Início</button>
+      <button onclick="switchTab('triagem')" id="mnav-triagem" class="flex-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600">Triagem (5 Etapas)</button>
+      <button onclick="switchTab('atlas')" id="mnav-atlas" class="flex-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600">Atlas</button>
+      <button onclick="switchTab('autoexame')" id="mnav-autoexame" class="flex-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600">Autoexame</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+
+    <!-- ==================== TAB 1: INÍCIO ==================== -->
+    <section id="tab-inicio" class="space-y-12">
+      <!-- Hero Banner -->
+      <div class="bg-gradient-to-br from-[#6b0505] via-[#540404] to-[#360202] rounded-3xl p-8 sm:p-12 text-white shadow-xl relative overflow-hidden">
+        <div class="absolute -right-16 -top-16 w-72 h-72 rounded-full bg-white/5 blur-2xl pointer-events-none"></div>
+        <div class="absolute -left-16 -bottom-16 w-64 h-64 rounded-full bg-red-400/10 blur-xl pointer-events-none"></div>
+        
+        <div class="max-w-3xl relative z-10 space-y-6">
+          <div class="inline-flex items-center gap-2 bg-white/10 border border-white/20 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide text-red-100">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Suporte Clínico Inteligente em Estomatologia
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight">
+            Detecção precoce de lesões bucais com <span class="text-red-200 underline decoration-red-400/60 underline-offset-4">triagem guiada</span>.
+          </h1>
+          <p class="text-red-100/90 text-base sm:text-lg leading-relaxed max-w-2xl">
+            O <strong>OralNeed</strong> auxilia na identificação estruturada de alterações da mucosa oral — como leucoplasias, eritroplasias e carcinomas — integrando anamnese em 5 etapas, análise visual e emissão de relatório clínico para o cirurgião-dentista.
+          </p>
+          <div class="flex flex-wrap gap-4 pt-2">
+            <button onclick="switchTab('triagem')" class="bg-white text-bordo hover:bg-red-50 font-bold px-6 py-3.5 rounded-xl shadow-lg transition flex items-center gap-2">
+              Começar Triagem Agora
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+            </button>
+            <button onclick="switchTab('atlas')" class="bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold px-6 py-3.5 rounded-xl transition">
+              Explorar Atlas Clínico
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Pillars Cards -->
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="bg-white p-6 rounded-2xl border border-bordo-subtle shadow-sm hover:shadow-md transition">
+          <div class="w-12 h-12 rounded-xl bg-bordo-soft text-bordo flex items-center justify-center mb-4 font-bold text-xl">1</div>
+          <h3 class="text-lg font-bold text-stone-900 mb-2">Triagem em 5 Etapas</h3>
+          <p class="text-sm text-stone-600 leading-relaxed">
+            Mapeamento anatômico, características morfológicas, tempo de evolução (regra dos 15 dias), fatores de risco e registro fotográfico com campos personalizáveis.
+          </p>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-bordo-subtle shadow-sm hover:shadow-md transition">
+          <div class="w-12 h-12 rounded-xl bg-bordo-soft text-bordo flex items-center justify-center mb-4 font-bold text-xl">2</div>
+          <h3 class="text-lg font-bold text-stone-900 mb-2">Atlas & Autoexame</h3>
+          <p class="text-sm text-stone-600 leading-relaxed">
+            Material educativo visual sobre desordens potencialmente malignas e guia passo a passo para autoexame sistemático da cavidade oral.
+          </p>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-bordo-subtle shadow-sm hover:shadow-md transition">
+          <div class="w-12 h-12 rounded-xl bg-bordo-soft text-bordo flex items-center justify-center mb-4 font-bold text-xl">3</div>
+          <h3 class="text-lg font-bold text-stone-900 mb-2">Relatório para Encaminhamento</h3>
+          <p class="text-sm text-stone-600 leading-relaxed">
+            Geração imediata de sumário clínico estruturado com classificação de prioridade e hipóteses educativas para apresentação ao especialista em Estomatologia.
+          </p>
+        </div>
+      </div>
+
+      <!-- Clinical Alert Banner -->
+      <div class="bg-amber-50 border-l-4 border-amber-600 p-5 rounded-r-2xl flex items-start gap-4">
+        <svg class="w-6 h-6 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        <div class="text-sm text-amber-900">
+          <strong class="font-bold block mb-1">Aviso Ético e Clínico:</strong>
+          O OralNeed é uma ferramenta de apoio à triagem e educação em saúde bucal. Os resultados gerados <strong>não substituem o exame clínico presencial, a biópsia ou o diagnóstico histopatológico</strong> realizado por um cirurgião-dentista ou estomatologista. Toda lesão bucal persistente por mais de 15 dias deve ser avaliada profissionalmente.
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: TRIAGEM EM 5 ETAPAS ==================== -->
+    <section id="tab-triagem" class="hidden max-w-4xl mx-auto">
+      <div id="triage-form-container" class="bg-white rounded-3xl border border-bordo-subtle shadow-lg overflow-hidden">
+        
+        <!-- Top Progress Header -->
+        <div class="bg-bordo text-white px-6 sm:px-8 py-6">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-red-200">Protocolo de Triagem OralNeed</span>
+              <h2 id="step-title" class="text-xl sm:text-2xl font-bold mt-0.5">Etapa 1 de 5: Localização Anatômica</h2>
+            </div>
+            <span id="step-badge" class="bg-white/15 px-3.5 py-1.5 rounded-full text-sm font-bold">1 / 5</span>
+          </div>
+          <!-- Progress Bar -->
+          <div class="w-full bg-black/30 h-2.5 rounded-full overflow-hidden">
+            <div id="progress-bar" class="bg-red-200 h-full transition-all duration-300" style="width: 20%"></div>
+          </div>
+        </div>
+
+        <!-- Step Contents -->
+        <div class="p-6 sm:p-8 space-y-6">
+          
+          <!-- STEP 1: LOCALIZAÇÃO -->
+          <div id="step-1" class="step-pane space-y-5">
+            <p class="text-stone-600 text-sm">Selecione a região principal onde a alteração ou lesão foi observada (você pode marcar mais de uma opção):</p>
+            <div class="grid sm:grid-cols-2 gap-3" id="loc-options">
+              <label class="option-card cursor-pointer border border-stone-200 rounded-xl p-4 flex items-center gap-3">
+                <input type="checkbox" name="localizacao" value="Borda lateral da língua" class="accent-[#6b0505] w-4 h-4">
+                <div>
+                  <span class="font-semibold text-sm block text-stone-900">Borda lateral ou ventre da língua</span>
+                  <span class="text-xs text-stone-500">Área de alto risco estomatológico</span>
+                </div>
+              </label>
+              <label class="option-card cursor-pointer border border-stone-200 rounded-xl p-4 flex items-center gap-3">
+                <input type="checkbox" name="localizacao" value="Assoalho bucal" class="accent-[#6b0505] w-4 h-4">
+                <div>
+                  <span class="font-semibold text-sm block text-stone-900">Assoalho bucal (abaixo da língua)</span>
+                  <span class="text-xs text-stone-500">Região sublingual</span>
+                </div>
+              </label>
+              <label class="option-card cursor-pointer border border-stone-200 rounded-xl p-4 flex items-center gap-3">
+                <input type="checkbox" name="localizacao" value="Lábio inferior / vermelhão" class="accent-[#6b0505] w-4 h-4">
+                <div>
+                  <span class="font-semibold text-sm block text-stone-900">Lábio inferior / Semimucosa</span>
+                  <span class="text-xs text-stone-500">Exposição solar frequente</span>
+                </div>
+              </label>
+              <label class="option-card cursor-pointer border border-stone-200 rounded-xl p-4 flex items-center gap-3">
+                <input type="checkbox" name="localizacao" value="Mucosa jugal (bochecha)" class="accent-[#6b0505] w-4 h-4">
+                <div>
+                  <span class="font-semibold text-sm block text-stone-900">Mucosa jugal (parte interna da bochecha)</span>
+                  <span class="text-xs text-stone-500">Linha de oclusão ou fundo de sulco</span>
+                </div>
+              </label>
+              <label class="option-card cursor-pointer border border-stone-200 rounded-xl p-4 flex items-center gap-3">
+                <input type="checkbox" name="localizacao" value="Palato mole ou pilar amigdaliano" class="accent-[#6b0505] w-4 h-4">
+                <div>
+                  <span class="font-semibold text-sm block text-stone-900">Palato mole / Região retromolar</span>
+                  <span class="text-xs text-stone-500">Fundo do céu da boca</span>
+                </div>
+              </label>
+              <label class="option-card cursor-pointer border border-stone-200 rounded-xl p-4 flex items-center gap-3">
+                <input type="checkbox" name="localizacao" value="Gengiva ou rebordo alveolar" class="accent-[#6b0505] w-4 h-4">
+                <div>
+                  <span class="font-semibold text-sm block text-stone-900">Gengiva / Rebordo alveolar / Palato duro</span>
+                  <span class="text-xs text-stone-500">Mucosa queratinizada</span>
+                </div>
+              </label>
+            </div>
+            <!-- Opção Personalizada -->
+            <div class="pt-2">
+              <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">Outra localização (especifique se necessário):</label>
+              <input type="text" id="loc-custom" placeholder="Ex: Dorso da língua, comissura labial direita, freio lingual..." class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-bordo">
+            </div>
+          </div>
+
+          <!-- STEP 2: CARACTERÍSTICAS CLÍNICAS -->
+          <div id="step-2" class="step-pane hidden space-y-5">
+            <p class="text-stone-600 text-sm">Descreva o aspecto visual predominante da lesão:</p>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <label class="option-card cursor-pointer border border-stone-200 rounded-xl p-4 flex items-start gap-3">
+                <input type="radio" name="aspecto" value="Placa branca não raspável (Leucoplásica)" class="accent-[#6b0505] mt-1 w-4 h-4">
+                <div>
+                  <span class="font-semibold text-sm block text-stone-900">Mancha ou placa branca fixa</span>
+                  <span class="text-xs text-stone-500">Não sai quando raspada com gaze</span>
+                </div>
+              </label>
+              <label class="option-card cursor-pointer border border-stone-200 rounded-xl p-4 flex items-start gap-3">
+                <input type="radio" name="aspecto" value="Mancha vermelha aveludada (Eritroplásica)" class="accent-[#6b0505] mt-1 w-4 h-4">
+                <div>
+                  <span class="font-semibold text-sm block text-stone-900">Mancha vermelha intensa / aveludada</span>
+                  <span class="text-xs text-stone-500">Superfície lisa ou granular</span>
+                </div>
+              </label>
+              <label class="option-card cursor-pointer border border-stone-200 rounded-xl p-4 flex items-start gap-3">
+                <input type="radio" name="aspecto" value="Lesão mista vermelha e branca (Eritroleucoplásica)" class="accent-[#6b0505] mt-1 w-4 h-4">
+                <div>
+                  <span class="font-semibold text-sm block text-stone-900">Aspecto misto (áreas brancas e vermelhas)</span>
+                  <span class="text-xs text-stone-500">Padrão salpicado ou heterogêneo</span>
+                </div>
+              </label>
+              <label class="option-card cursor-pointer border border-stone-200 rounded-xl p-4 flex items-start gap-3">
+                <input type="radio" name="aspecto" value="Úlcera com bordas elevadas e endurecidas" class="accent-[#6b0505] mt-1 w-4 h-4">
+                <div>
+                  <span class="font-semibold text-sm block text-stone-900">Ferida / Úlcera de bordas elevadas</span>
+                  <span class="text-xs text-stone-500">Fundo necrótico ou base endurecida à palpação</span>
+                </div>
+              </label>
+              <label class="option-card cursor-pointer border border-stone-200 rounded-xl p-4 flex items-start gap-3">
+                <input type="radio" name="aspecto" value="Nódulo, aumento de volume ou vegetação" class="accent-[#6b0505] mt-1 w-4 h-4">
+                <div>
+                  <span class="font-semibold text-sm block text-stone-900">Nódulo, caroço ou lesão exofítica</span>
+                  <span class="text-xs text-stone-500">Crescimento tecidual elevado</span>
+                </div>
+              </label>
+              <label class="option-card cursor-pointer border border-stone-200 rounded-xl p-4 flex items-start gap-3">
+                <input type="radio" name="aspecto" value="Placa branca destacável / pseudomembranosa" class="accent-[#6b0505] mt-1 w-4 h-4">
+                <div>
+                  <span class="font-semibold text-sm block text-stone-900">Placa esbranquiçada destacável</span>
+                  <span class="text-xs text-stone-500">Sai à raspagem deixando fundo avermelhado</span>
+                </div>
+              </label>
+            </div>
+            <div class="pt-2">
+              <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">Outro aspecto ou observação morfológica personalizada:</label>
+              <input type="text" id="aspecto-custom" placeholder="Ex: Vesículas agrupadas, ressecamento labial com crostas, pigmentação enegrecida..." class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-bordo">
+            </div>
+          </div>
+
+          <!-- STEP 3: TEMPO DE EVOLUÇÃO & SINTOMAS -->
+          <div id="step-3" class="step-pane hidden space-y-6">
+            <div>
+              <label class="block text-sm font-bold text-stone-800 mb-3">Há quanto tempo a alteração está presente?</label>
+              <div class="grid sm:grid-cols-3 gap-3">
+                <label class="option-card cursor-pointer border border-stone-200 rounded-xl p-4">
+                  <input type="radio" name="tempo" value="Menos de 15 dias" class="accent-[#6b0505] mr-2">
+                  <span class="font-semibold text-sm text-stone-900">Menos de 15 dias</span>
+                  <span class="block text-xs text-stone-500 mt-1">Evolução recente / aguda</span>
+                </label>
+                <label class="option-card cursor-pointer border border-stone-200 rounded-xl p-4">
+                  <input type="radio" name="tempo" value="Entre 15 dias e 1 mês" class="accent-[#6b0505] mr-2">
+                  <span class="font-semibold text-sm text-stone-900">15 dias a 1 mês</span>
+                  <span class="block text-xs text-amber-700 font-medium mt-1">Ultrapassou janela de cicatrização</span>
+                </label>
+                <label class="option-card cursor-pointer border border-stone-200 rounded-xl p-4">
+                  <input type="radio" name="tempo" value="Mais de 1 mês (crônica)" class="accent-[#6b0505] mr-2">
+                  <span class="font-semibold text-sm text-stone-900">Mais de 1 mês</span>
+                  <span class="block text-xs text-red-700 font-medium mt-1">Lesão persistente / crônica</span>
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold text-stone-800 mb-3">Sintomas associados (marque todos que se aplicam):</label>
+              <div class="grid sm:grid-cols-2 gap-3">
+                <label class="option-card cursor-pointer border border-stone-200 rounded-xl p-3.5 flex items-center gap-3">
+                  <input type="checkbox" name="sintomas" value="Indolor (assintomática)" class="accent-[#6b0505] w-4 h-4">
+                  <span class="text-sm font-medium">Totalmente indolor (assintomática)</span>
+                </label>
+                <label class="option-card cursor-pointer border border-stone-200 rounded-xl p-3.5 flex items-center gap-3">
+                  <input type="checkbox" name="sintomas" value="Dor espontânea ou ao deglutir" class="accent-[#6b0505] w-4 h-4">
+                  <span class="text-sm font-medium">Dor espontânea ou ao engolir/falar</span>
+                </label>
+                <label class="option-card cursor-pointer border border-stone-200 rounded-xl p-3.5 flex items-center gap-3">
+                  <input type="checkbox" name="sintomas" value="Sangramento fácil ao toque" class="accent-[#6b0505] w-4 h-4">
+                  <span class="text-sm font-medium">Sangramento fácil ao toque ou escovação</span>
+                </label>
+                <label class="option-card cursor-pointer border border-stone-200 rounded-xl p-3.5 flex items-center gap-3">
+                  <input type="checkbox" name="sintomas" value="Ardência ou sensibilidade a alimentos" class="accent-[#6b0505] w-4 h-4">
+                  <span class="text-sm font-medium">Ardência com alimentos ácidos/condimentados</span>
+                </label>
+                <label class="option-card cursor-pointer border border-stone-200 rounded-xl p-3.5 flex items-center gap-3">
+                  <input type="checkbox" name="sintomas" value="Endurecimento (induração) local" class="accent-[#6b0505] w-4 h-4">
+                  <span class="text-sm font-medium">Endurecimento local ou fixação</span>
+                </label>
+                <label class="option-card cursor-pointer border border-stone-200 rounded-xl p-3.5 flex items-center gap-3">
+                  <input type="checkbox" name="sintomas" value="Linfonodos palpáveis no pescoço" class="accent-[#6b0505] w-4 h-4">
+                  <span class="text-sm font-medium">Caroço / íngua no pescoço (linfonodomegalia)</span>
+                </label>
+              </div>
+              <input type="text" id="sintomas-custom" placeholder="Outro sintoma ou detalhe sobre evolução (opcional)..." class="mt-3 w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-bordo">
+            </div>
+          </div>
+
+          <!-- STEP 4: FATORES DE RISCO & HISTÓRICO -->
+          <div id="step-4" class="step-pane hidden space-y-5">
+            <p class="text-stone-600 text-sm">Informe os fatores de exposição ou histórico clínico do paciente:</p>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <label class="option-card cursor-pointer border border-stone-200 rounded-xl p-4 flex items-center gap-3">
+                <input type="checkbox" name="riscos" value="Tabagismo (cigarro, palheiro, charuto, vape)" class="accent-[#6b0505] w-4 h-4">
+                <span class="text-sm font-medium">Tabagismo atual ou pregresso</span>
+              </label>
+              <label class="option-card cursor-pointer border border-stone-200 rounded-xl p-4 flex items-center gap-3">
+                <input type="checkbox" name="riscos" value="Etilismo frequente" class="accent-[#6b0505] w-4 h-4">
+                <span class="text-sm font-medium">Consumo frequente de bebidas alcoólicas</span>
+              </label>
+              <label class="option-card cursor-pointer border border-stone-200 rounded-xl p-4 flex items-center gap-3">
+                <input type="checkbox" name="riscos" value="Exposição solar crônica sem proteção" class="accent-[#6b0505] w-4 h-4">
+                <span class="text-sm font-medium">Exposição solar intensa (trabalho ao ar livre)</span>
+              </label>
+              <label class="option-card cursor-pointer border border-stone-200 rounded-xl p-4 flex items-center gap-3">
+                <input type="checkbox" name="riscos" value="Trauma mecânico (prótese mal adaptada / dente fraturado)" class="accent-[#6b0505] w-4 h-4">
+                <span class="text-sm font-medium">Prótese mal adaptada ou dente cortante próximo</span>
+              </label>
+              <label class="option-card cursor-pointer border border-stone-200 rounded-xl p-4 flex items-center gap-3">
+                <input type="checkbox" name="riscos" value="Idade acima de 40 anos" class="accent-[#6b0505] w-4 h-4">
+                <span class="text-sm font-medium">Idade igual ou superior a 40 anos</span>
+              </label>
+              <label class="option-card cursor-pointer border border-stone-200 rounded-xl p-4 flex items-center gap-3">
+                <input type="checkbox" name="riscos" value="Histórico prévio de câncer bucal/cabeça e pescoço" class="accent-[#6b0505] w-4 h-4">
+                <span class="text-sm font-medium">Histórico pessoal ou familiar de neoplasia</span>
+              </label>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-4 pt-2">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">Identificação / Iniciais do Paciente (Opcional):</label>
+                <input type="text" id="paciente-nome" placeholder="Ex: J.M.S., 54 anos" class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-bordo">
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">Outro fator / Comorbidade (Opcional):</label>
+                <input type="text" id="riscos-custom" placeholder="Ex: Imunossupressão, diabetes, uso de medicamentos..." class="w-full border border-stone-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-bordo">
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 5: REGISTRO FOTOGRÁFICO & ANÁLISE IA -->
+          <div id="step-5" class="step-pane hidden space-y-5">
+            <p class="text-stone-600 text-sm">
+              Anexe uma fotografia nítida e bem iluminada da lesão para inclusão no relatório clínico e triagem visual assistida por IA.
+            </p>
+
+            <!-- Upload Zone -->
+            <div id="drop-zone" onclick="document.getElementById('lesion-photo').click()" class="border-2 border-dashed border-bordo/40 hover:border-bordo bg-bordo-soft/50 rounded-2xl p-8 text-center cursor-pointer transition">
+              <input type="file" id="lesion-photo" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+              <div id="upload-placeholder" class="space-y-3">
+                <div class="w-14 h-14 rounded-full bg-bordo text-white flex items-center justify-center mx-auto shadow">
+                  <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                </div>
+                <div>
+                  <p class="font-bold text-stone-800">Clique para selecionar ou arraste uma foto da lesão</p>
+                  <p class="text-xs text-stone-500 mt-1">Formatos aceitos: JPG, PNG, WEBP • A imagem permanece localmente no seu navegador</p>
+                </div>
+              </div>
+
+              <!-- Preview Container -->
+              <div id="preview-container" class="hidden space-y-4">
+                <img id="photo-preview" src="" alt="Pré-visualização da lesão" class="max-h-64 mx-auto rounded-xl shadow-md border border-stone-200 object-contain">
+                <div class="flex justify-center gap-3">
+                  <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
+                    ✓ Imagem carregada com sucesso
+                  </span>
+                  <button type="button" onclick="removeImage(event)" class="text-xs font-semibold text-red-700 hover:underline">Remover foto</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Demo Image Option for Presentation -->
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-stone-50 p-3.5 rounded-xl border border-stone-200 text-xs text-stone-600">
+              <span>Está apresentando o sistema sem foto no momento?</span>
+              <button type="button" onclick="useSampleImage()" class="font-bold text-bordo hover:underline">Usar imagem esquemática de demonstração</button>
+            </div>
+          </div>
+
+          <!-- Navigation Buttons -->
+          <div class="pt-6 border-t border-stone-200 flex items-center justify-between">
+            <button type="button" id="btn-prev" onclick="changeStep(-1)" class="hidden px-5 py-2.5 rounded-xl border border-stone-300 text-stone-700 font-semibold text-sm hover:bg-stone-100 transition">
+              ← Etapa Anterior
+            </button>
+            <div class="ml-auto flex gap-3">
+              <button type="button" id="btn-next" onclick="changeStep(1)" class="bg-bordo hover:bg-bordo-dark text-white font-semibold px-6 py-2.5 rounded-xl shadow transition text-sm">
+                Próxima Etapa →
+              </button>
+              <button type="button" id="btn-finish" onclick="generateReport()" class="hidden bg-bordo hover:bg-bordo-dark text-white font-bold px-6 py-3 rounded-xl shadow-md transition text-sm flex items-center gap-2">
+                <span>Processar IA & Gerar Relatório</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Loading AI Overlay -->
+      <div id="ai-loading" class="hidden bg-white rounded-3xl border border-bordo-subtle p-12 text-center shadow-lg space-y-4">
+        <div class="w-16 h-16 border-4 border-bordo border-t-transparent rounded-full animate-spin mx-auto"></div>
+        <h3 class="text-xl font-bold text-bordo">Analisando parâmetros clínicos e imagem...</h3>
+        <p class="text-sm text-stone-600 max-w-md mx-auto">Cruzando localização anatômica, tempo de evolução, fatores de risco e padrões morfológicos estomatológicos.</p>
+      </div>
+
+      <!-- GENERATED CLINICAL REPORT -->
+      <div id="report-container" class="hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+          <button onclick="resetTriage()" class="text-sm font-semibold text-stone-600 hover:text-bordo flex items-center gap-1">
+            ← Realizar nova triagem
+          </button>
+          <div class="flex gap-2">
+            <button onclick="copyReportText()" class="bg-white border border-stone-300 hover:bg-stone-50 text-stone-800 text-sm font-semibold px-4 py-2 rounded-xl transition">
+              Copiar Resumo
+            </button>
+            <button onclick="window.print()" class="bg-bordo hover:bg-bordo-dark text-white text-sm font-semibold px-4 py-2 rounded-xl shadow transition flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+              Imprimir / Salvar PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- Printable Sheet -->
+        <div id="printable-report" class="bg-white rounded-3xl border border-stone-200 shadow-xl p-8 sm:p-10 space-y-8">
+          <!-- Report Header -->
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b-2 border-bordo pb-6">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-xl bg-bordo flex items-center justify-center">
+                <svg width="28" height="28" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="24" cy="32" r="13" stroke="#FFFFFF" stroke-width="5.5"/>
+                  <path d="M35 45V19L51 45V19" stroke="#F8D7DA" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="24" cy="32" r="4" fill="#F8D7DA"/>
+                </svg>
+              </div>
+              <div>
+                <h2 class="text-xl font-extrabold text-bordo">OralNeed — Relatório de Triagem Estomatológica</h2>
+                <p class="text-xs text-stone-500">Documento auxiliar para encaminhamento odontológico</p>
+              </div>
+            </div>
+            <div class="text-right text-xs text-stone-500">
+              <p><strong>Data:</strong> <span id="rep-date"></span></p>
+              <p><strong>Protocolo:</strong> #<span id="rep-id"></span></p>
+            </div>
+          </div>
+
+          <!-- Priority Alert Box -->
+          <div id="rep-priority-box" class="p-5 rounded-2xl border-l-4">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span id="rep-priority-badge" class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full"></span>
+              <span class="text-xs font-medium opacity-80">Classificação de Encaminhamento</span>
+            </div>
+            <h3 id="rep-priority-title" class="text-lg font-bold mt-2"></h3>
+            <p id="rep-priority-desc" class="text-sm mt-1 leading-relaxed"></p>
+          </div>
+
+          <!-- Clinical Data Grid -->
+          <div class="grid md:grid-cols-2 gap-6">
+            <div class="space-y-4">
+              <div class="bg-stone-50 p-4 rounded-2xl border border-stone-200">
+                <span class="text-xs font-bold uppercase text-stone-400">Identificação</span>
+                <p id="rep-paciente" class="font-semibold text-stone-800 text-sm mt-1"></p>
+              </div>
+              <div class="bg-stone-50 p-4 rounded-2xl border border-stone-200">
+                <span class="text-xs font-bold uppercase text-stone-400">Localização Anatômica</span>
+                <p id="rep-local" class="font-semibold text-stone-800 text-sm mt-1"></p>
+              </div>
+              <div class="bg-stone-50 p-4 rounded-2xl border border-stone-200">
+                <span class="text-xs font-bold uppercase text-stone-400">Aspecto Morfológico</span>
+                <p id="rep-aspecto" class="font-semibold text-stone-800 text-sm mt-1"></p>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <div class="bg-stone-50 p-4 rounded-2xl border border-stone-200">
+                <span class="text-xs font-bold uppercase text-stone-400">Tempo de Evolução</span>
+                <p id="rep-tempo" class="font-semibold text-stone-800 text-sm mt-1"></p>
+              </div>
+              <div class="bg-stone-50 p-4 rounded-2xl border border-stone-200">
+                <span class="text-xs font-bold uppercase text-stone-400">Sintomatologia Relatada</span>
+                <p id="rep-sintomas" class="font-semibold text-stone-800 text-sm mt-1"></p>
+              </div>
+              <div class="bg-stone-50 p-4 rounded-2xl border border-stone-200">
+                <span class="text-xs font-bold uppercase text-stone-400">Fatores de Risco</span>
+                <p id="rep-riscos" class="font-semibold text-stone-800 text-sm mt-1"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Differential Hypotheses & Image -->
+          <div class="grid md:grid-cols-3 gap-6 pt-2">
+            <div class="md:col-span-2 bg-bordo-soft/60 border border-bordo-subtle rounded-2xl p-5 space-y-3">
+              <h4 class="font-bold text-bordo text-sm uppercase tracking-wider">Hipóteses Educativas & Diagnóstico Diferencial Sugerido</h4>
+              <ul id="rep-hipoteses" class="space-y-2 text-sm text-stone-800 list-disc pl-5"></ul>
+              <div class="pt-2 border-t border-bordo-subtle text-xs text-stone-600">
+                <strong>Conduta Recomendada:</strong> Avaliação presencial por Cirurgião-Dentista / Estomatologista para palpação bidigital, remoção de eventuais fatores traumáticos locais e indicação de biópsia incisional/excisional conforme critério clínico.
+              </div>
+            </div>
+
+            <div class="bg-stone-50 border border-stone-200 rounded-2xl p-4 flex flex-col items-center justify-center text-center">
+              <span class="text-xs font-bold uppercase text-stone-400 mb-2">Registro Visual Anexado</span>
+              <div id="rep-image-box" class="w-full flex items-center justify-center">
+                <p class="text-xs text-stone-400 italic">Nenhuma imagem anexada</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI image analysis report -->
+          <section id="ai-image-report" class="hidden bg-white border-2 border-bordo rounded-2xl p-6 space-y-3">
+            <h3 class="text-lg font-extrabold text-bordo">Análise visual assistida por IA</h3>
+            <p class="text-xs text-stone-500">A análise é probabilística e educativa. Não constitui diagnóstico, não estima malignidade com segurança e deve ser confirmada por profissional.</p>
+            <div id="ai-image-result" class="text-sm leading-relaxed text-stone-800 whitespace-pre-wrap"></div>
+          </section>
+
+          <!-- Footer Note -->
+          <div class="border-t border-stone-200 pt-4 text-[11px] text-stone-500 flex flex-wrap justify-between gap-2">
+            <span>Gerado via Plataforma OralNeed • Ferramenta de Triagem Estomatológica</span>
+            <span>Uso exclusivo como suporte à decisão e encaminhamento clínico.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ATLAS DE LESÕES ==================== -->
+    <section id="tab-atlas" class="hidden space-y-8">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-bordo">Base de Conhecimento Clínico</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-stone-900 mt-1">Atlas Educativo de Lesões Bucais</h2>
+          <p class="text-sm text-stone-600 mt-1">Referência rápida sobre desordens potencialmente malignas, neoplasias e diagnósticos diferenciais frequentes.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="filterAtlas('all', this)" class="atlas-filter px-3.5 py-1.5 rounded-full text-xs font-bold bg-bordo text-white">Todas</button>
+          <button onclick="filterAtlas('alto', this)" class="atlas-filter px-3.5 py-1.5 rounded-full text-xs font-bold bg-stone-200 text-stone-700 hover:bg-stone-300">Alto Risco / Urgente</button>
+          <button onclick="filterAtlas('potencial', this)" class="atlas-filter px-3.5 py-1.5 rounded-full text-xs font-bold bg-stone-200 text-stone-700 hover:bg-stone-300">Potencialmente Maligna</button>
+          <button onclick="filterAtlas('benigna', this)" class="atlas-filter px-3.5 py-1.5 rounded-full text-xs font-bold bg-stone-200 text-stone-700 hover:bg-stone-300">Reacional / Benigna</button>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="atlas-grid">
+        <!-- Card 1: Leucoplasia -->
+        <article data-risk="potencial" class="atlas-card bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+          <div class="h-32 bg-gradient-to-r from-stone-100 to-red-50 flex items-center justify-center relative border-b border-stone-100">
+            <svg width="90" height="60" viewBox="0 0 90 60">
+              <rect x="5" y="5" width="80" height="50" rx="25" fill="#e5989b"/>
+              <path d="M28 24 C36 18, 56 20, 62 28 C65 34, 52 42, 36 39 C26 37, 23 29, 28 24 Z" fill="#f8f9fa" stroke="#dee2e6" stroke-width="1.5"/>
+            </svg>
+            <span class="absolute top-3 right-3 text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">Potencialmente Maligna</span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+            <div>
+              <h3 class="font-bold text-lg text-stone-900">Leucoplasia Oral</h3>
+              <p class="text-xs text-stone-600 mt-2 leading-relaxed">
+                Mancha ou placa predominantemente branca que não pode ser removida por raspagem e não se enquadra clínica ou patologicamente em nenhuma outra doença definível.
+              </p>
+            </div>
+            <div class="pt-3 border-t border-stone-100 text-xs space-y-1 text-stone-700">
+              <p><strong>Sítios comuns:</strong> Mucosa jugal, língua, rebordo alveolar.</p>
+              <p><strong>Conduta:</strong> Biópsia incisional para avaliar grau de displasia epitelial.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2: Eritroplasia -->
+        <article data-risk="potencial" class="atlas-card bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+          <div class="h-32 bg-gradient-to-r from-red-50 to-rose-100 flex items-center justify-center relative border-b border-stone-100">
+            <svg width="90" height="60" viewBox="0 0 90 60">
+              <rect x="5" y="5" width="80" height="50" rx="25" fill="#e5989b"/>
+              <ellipse cx="45" cy="30" rx="18" ry="11" fill="#9b0000" opacity="0.85"/>
+            </svg>
+            <span class="absolute top-3 right-3 text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-red-100 text-red-800">Alto Potencial Maligno</span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+            <div>
+              <h3 class="font-bold text-lg text-stone-900">Eritroplasia Oral</h3>
+              <p class="text-xs text-stone-600 mt-2 leading-relaxed">
+                Mácula ou placa vermelha intensa, de aspecto aveludado e limites bem definidos. Apresenta altíssima taxa de displasia epitelial severa ou carcinoma in situ no momento do diagnóstico.
+              </p>
+            </div>
+            <div class="pt-3 border-t border-stone-100 text-xs space-y-1 text-stone-700">
+              <p><strong>Sítios comuns:</strong> Assoalho bucal, ventre da língua, palato mole.</p>
+              <p><strong>Conduta:</strong> Biópsia obrigatória imediata.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 3: Carcinoma Espinocelular -->
+        <article data-risk="alto" class="atlas-card bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+          <div class="h-32 bg-gradient-to-r from-rose-100 to-red-200 flex items-center justify-center relative border-b border-stone-100">
+            <svg width="90" height="60" viewBox="0 0 90 60">
+              <rect x="5" y="5" width="80" height="50" rx="25" fill="#e5989b"/>
+              <path d="M30 22 Q45 14 60 24 Q64 38 45 42 Q26 38 30 22 Z" fill="#6b0505"/>
+              <ellipse cx="45" cy="29" rx="9" ry="5" fill="#f4a261"/>
+            </svg>
+            <span class="absolute top-3 right-3 text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-bordo text-white">Prioridade Máxima</span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+            <div>
+              <h3 class="font-bold text-lg text-stone-900">Carcinoma Espinocelular (CEC)</h3>
+              <p class="text-xs text-stone-600 mt-2 leading-relaxed">
+                Neoplasia maligna mais frequente da boca (~90-95%). Manifesta-se frequentemente como úlcera crônica indolor no início, com bordas elevadas, evertidas e base endurecida (indurada).
+              </p>
+            </div>
+            <div class="pt-3 border-t border-stone-100 text-xs space-y-1 text-stone-700">
+              <p><strong>Sítios comuns:</strong> Borda lateral de língua, assoalho bucal, lábio inferior.</p>
+              <p><strong>Conduta:</strong> Biópsia incisional urgente e encaminhamento oncológico.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 4: Eritroleucoplasia -->
+        <article data-risk="potencial" class="atlas-card bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+          <div class="h-32 bg-gradient-to-r from-stone-100 to-rose-100 flex items-center justify-center relative border-b border-stone-100">
+            <svg width="90" height="60" viewBox="0 0 90 60">
+              <rect x="5" y="5" width="80" height="50" rx="25" fill="#e5989b"/>
+              <ellipse cx="45" cy="30" rx="20" ry="12" fill="#a4161a"/>
+              <circle cx="38" cy="28" r="5" fill="#f8f9fa"/>
+              <circle cx="51" cy="32" r="4" fill="#f8f9fa"/>
+            </svg>
+            <span class="absolute top-3 right-3 text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">Potencialmente Maligna</span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+            <div>
+              <h3 class="font-bold text-lg text-stone-900">Eritroleucoplasia</h3>
+              <p class="text-xs text-stone-600 mt-2 leading-relaxed">
+                Lesão mista com áreas vermelhas entremeadas por placas brancas. Possui risco de transformação maligna significativamente maior do que a leucoplasia homogênea isolada.
+              </p>
+            </div>
+            <div class="pt-3 border-t border-stone-100 text-xs space-y-1 text-stone-700">
+              <p><strong>Sítios comuns:</strong> Língua, mucosa jugal, assoalho.</p>
+              <p><strong>Conduta:</strong> Biópsia direcionada preferencialmente às áreas eritematosas.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 5: Queilite Actínica -->
+        <article data-risk="potencial" class="atlas-card bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+          <div class="h-32 bg-gradient-to-r from-amber-50 to-rose-50 flex items-center justify-center relative border-b border-stone-100">
+            <svg width="90" height="60" viewBox="0 0 90 60">
+              <path d="M15 32 Q45 48 75 32 Q45 25 15 32 Z" fill="#d98a8c"/>
+              <path d="M25 34 Q45 41 65 34" stroke="#f8edeb" stroke-width="3" stroke-linecap="round" fill="none"/>
+            </svg>
+            <span class="absolute top-3 right-3 text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">Potencialmente Maligna</span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+            <div>
+              <h3 class="font-bold text-lg text-stone-900">Queilite Actínica</h3>
+              <p class="text-xs text-stone-600 mt-2 leading-relaxed">
+                Alteração pré-maligna do vermelhão do lábio inferior causada por exposição crônica à radiação ultravioleta. Observa-se apagamento do limite pele-mucosa, ressecamento e áreas atróficas.
+              </p>
+            </div>
+            <div class="pt-3 border-t border-stone-100 text-xs space-y-1 text-stone-700">
+              <p><strong>Sítio comum:</strong> Vermelhão do lábio inferior.</p>
+              <p><strong>Conduta:</strong> Fotoproteção labial rigorosa e biópsia de áreas ulceradas/endurecidas.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 6: Úlcera Traumática -->
+        <article data-risk="benigna" class="atlas-card bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+          <div class="h-32 bg-gradient-to-r from-emerald-50 to-stone-100 flex items-center justify-center relative border-b border-stone-100">
+            <svg width="90" height="60" viewBox="0 0 90 60">
+              <rect x="5" y="5" width="80" height="50" rx="25" fill="#e5989b"/>
+              <ellipse cx="45" cy="30" rx="12" ry="7" fill="#fff3b0" stroke="#e63946" stroke-width="2"/>
+            </svg>
+            <span class="absolute top-3 right-3 text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Reacional / Benigna</span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+            <div>
+              <h3 class="font-bold text-lg text-stone-900">Úlcera Traumática</h3>
+              <p class="text-xs text-stone-600 mt-2 leading-relaxed">
+                Lesão ulcerada dolorosa associada a fator irritativo identificável (prótese mal adaptada, mordedura, cúspide fraturada). Deve regredir completamente em até 14 dias após remoção da causa.
+              </p>
+            </div>
+            <div class="pt-3 border-t border-stone-100 text-xs space-y-1 text-stone-700">
+              <p><strong>Diagnóstico diferencial:</strong> Carcinoma espinocelular (se persistir &gt; 15 dias).</p>
+              <p><strong>Conduta:</strong> Remoção do agente traumático e reavaliação em 14 dias.</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: GUIA DE AUTOEXAME ==================== -->
+    <section id="tab-autoexame" class="hidden max-w-4xl mx-auto space-y-8">
+      <div class="bg-white rounded-3xl border border-bordo-subtle p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 pb-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-bordo">Prevenção & Rastreamento</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-stone-900 mt-1">Guia Prático de Autoexame Bucal</h2>
+            <p class="text-sm text-stone-600 mt-1">Realize em frente ao espelho, em ambiente bem iluminado e com as mãos higienizadas. Marque cada etapa concluída:</p>
+          </div>
+          <div class="bg-bordo-soft border border-bordo-subtle px-4 py-2.5 rounded-2xl text-center">
+            <span class="text-xs font-bold text-bordo block">Progresso</span>
+            <span id="exam-counter" class="text-xl font-extrabold text-bordo">0 / 6</span>
+          </div>
+        </div>
+
+        <div class="mt-6 space-y-3" id="exam-checklist">
+          <label class="option-card cursor-pointer border border-stone-200 rounded-2xl p-4 flex items-start gap-4">
+            <input type="checkbox" onchange="updateExamProgress()" class="exam-check accent-[#6b0505] w-5 h-5 mt-0.5">
+            <div>
+              <h4 class="font-bold text-stone-900 text-sm">1. Lábios (Parte externa e interna)</h4>
+              <p class="text-xs text-stone-600 mt-1">Observe o contorno e a cor do vermelhão dos lábios. Em seguida, everta os lábios superior e inferior para inspecionar a mucosa interna e o fundo de sulco.</p>
+            </div>
+          </label>
+
+          <label class="option-card cursor-pointer border border-stone-200 rounded-2xl p-4 flex items-start gap-4">
+            <input type="checkbox" onchange="updateExamProgress()" class="exam-check accent-[#6b0505] w-5 h-5 mt-0.5">
+            <div>
+              <h4 class="font-bold text-stone-900 text-sm">2. Mucosa Jugal (Parte interna das bochechas)</h4>
+              <p class="text-xs text-stone-600 mt-1">Afaste cada bochecha com os dedos e verifique toda a superfície interna em busca de manchas brancas, placas vermelhas ou áreas endurecidas.</p>
+            </div>
+          </label>
+
+          <label class="option-card cursor-pointer border border-stone-200 rounded-2xl p-4 flex items-start gap-4">
+            <input type="checkbox" onchange="updateExamProgress()" class="exam-check accent-[#6b0505] w-5 h-5 mt-0.5">
+            <div>
+              <h4 class="font-bold text-stone-900 text-sm">3. Língua (Dorso e Bordas Laterais)</h4>
+              <p class="text-xs text-stone-600 mt-1">Coloque a língua para fora, observe a superfície superior e puxe-a suavemente com uma gaze para examinar atentamente as bordas laterais direita e esquerda.</p>
+            </div>
+          </label>
+
+          <label class="option-card cursor-pointer border border-stone-200 rounded-2xl p-4 flex items-start gap-4">
+            <input type="checkbox" onchange="updateExamProgress()" class="exam-check accent-[#6b0505] w-5 h-5 mt-0.5">
+            <div>
+              <h4 class="font-bold text-stone-900 text-sm">4. Assoalho Bucal (Embaixo da língua)</h4>
+              <p class="text-xs text-stone-600 mt-1">Encoste a ponta da língua no céu da boca e observe a região sublingual, verificando simetria, coloração e ausência de ulcerações ou nódulos.</p>
+            </div>
+          </label>
+
+          <label class="option-card cursor-pointer border border-stone-200 rounded-2xl p-4 flex items-start gap-4">
+            <input type="checkbox" onchange="updateExamProgress()" class="exam-check accent-[#6b0505] w-5 h-5 mt-0.5">
+            <div>
+              <h4 class="font-bold text-stone-900 text-sm">5. Palato Duro e Mole (Céu da boca)</h4>
+              <p class="text-xs text-stone-600 mt-1">Incline levemente a cabeça para trás e diga "AAAA" para visualizar tanto a parte anterior rígida quanto a porção posterior macia e a úvula.</p>
+            </div>
+          </label>
+
+          <label class="option-card cursor-pointer border border-stone-200 rounded-2xl p-4 flex items-start gap-4">
+            <input type="checkbox" onchange="updateExamProgress()" class="exam-check accent-[#6b0505] w-5 h-5 mt-0.5">
+            <div>
+              <h4 class="font-bold text-stone-900 text-sm">6. Gengivas e Palpação Cervical</h4>
+              <p class="text-xs text-stone-600 mt-1">Examine toda a gengiva superior e inferior e palpe suavemente abaixo da mandíbula e nas laterais do pescoço para identificar possíveis caroços (linfonodos).</p>
+            </div>
+          </label>
+        </div>
+
+        <div class="mt-6 bg-bordo-soft border border-bordo-subtle rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+          <div class="text-sm text-stone-800">
+            <strong>Encontrou alguma alteração suspeita?</strong> Inicie a triagem estruturada para gerar um relatório.
+          </div>
+          <button onclick="switchTab('triagem')" class="bg-bordo hover:bg-bordo-dark text-white text-sm font-bold px-5 py-2.5 rounded-xl transition">
+            Ir para Triagem →
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-stone-200 py-6 mt-12 no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-4 text-xs text-stone-500">
+      <div class="flex items-center gap-2">
+        <span class="w-3 h-3 rounded-full bg-bordo inline-block"></span>
+        <strong class="text-stone-700">OralNeed</strong> — Plataforma Digital de Triagem e Apoio em Estomatologia
+      </div>
+      <div>
+        Desenvolvido para prevenção, educação em saúde bucal e encaminhamento odontológico qualificado.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    let currentStep = 1;
+    const totalSteps = 5;
+    let uploadedImageBase64 = null;
+
+    const stepTitles = {
+      1: "Etapa 1 de 5: Localização Anatômica",
+      2: "Etapa 2 de 5: Características Morfológicas",
+      3: "Etapa 3 de 5: Tempo de Evolução & Sintomas",
+      4: "Etapa 4 de 5: Fatores de Risco & Histórico",
+      5: "Etapa 5 de 5: Registro Fotográfico & Análise IA"
+    };
+
+    // Tab Switching
+    function switchTab(tabName) {
+      ['inicio', 'triagem', 'atlas', 'autoexame'].forEach(t => {
+        document.getElementById('tab-' + t).classList.add('hidden');
+        
+        const deskBtn = document.getElementById('nav-' + t);
+        const mobBtn = document.getElementById('mnav-' + t);
+        if (deskBtn) {
+          deskBtn.classList.remove('bg-bordo', 'text-white');
+          deskBtn.classList.add('text-stone-600');
+        }
+        if (mobBtn) {
+          mobBtn.classList.remove('bg-bordo', 'text-white');
+          mobBtn.classList.add('text-stone-600');
+        }
+      });
+
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+      const activeDesk = document.getElementById('nav-' + tabName);
+      const activeMob = document.getElementById('mnav-' + tabName);
+      if (activeDesk) {
+        activeDesk.classList.add('bg-bordo', 'text-white');
+        activeDesk.classList.remove('text-stone-600');
+      }
+      if (activeMob) {
+        activeMob.classList.add('bg-bordo', 'text-white');
+        activeMob.classList.remove('text-stone-600');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Visual highlight on checkbox/radio selection
+    document.addEventListener('change', (e) => {
+      if (e.target.type === 'checkbox') {
+        const card = e.target.closest('.option-card');
+        if (card) card.classList.toggle('selected', e.target.checked);
+      } else if (e.target.type === 'radio') {
+        const groupName = e.target.name;
+        document.querySelectorAll(`input[name="${groupName}"]`).forEach(radio => {
+          const card = radio.closest('.option-card');
+          if (card) card.classList.remove('selected');
+        });
+        const card = e.target.closest('.option-card');
+        if (card) card.classList.add('selected');
+      }
+    });
+
+    // Step Navigation
+    function changeStep(delta) {
+      const nextStep = currentStep + delta;
+      if (nextStep < 1 || nextStep > totalSteps) return;
+
+      document.getElementById('step-' + currentStep).classList.add('hidden');
+      currentStep = nextStep;
+      document.getElementById('step-' + currentStep).classList.remove('hidden');
+
+      // Update UI
+      document.getElementById('step-title').textContent = stepTitles[currentStep];
+      document.getElementById('step-badge').textContent = `${currentStep} / ${totalSteps}`;
+      document.getElementById('progress-bar').style.width = `${(currentStep / totalSteps) * 100}%`;
+
+      document.getElementById('btn-prev').classList.toggle('hidden', currentStep === 1);
+      document.getElementById('btn-next').classList.toggle('hidden', currentStep === totalSteps);
+      document.getElementById('btn-finish').classList.toggle('hidden', currentStep !== totalSteps);
+    }
+
+    // Image Handling
+    function handleImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) { alert('Selecione um arquivo de imagem.'); return; }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = () => {
+          const max = 1280, scale = Math.min(1, max / Math.max(img.width, img.height));
+          const canvas = document.createElement('canvas'); canvas.width = Math.round(img.width*scale); canvas.height = Math.round(img.height*scale);
+          canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+          uploadedImageBase64 = canvas.toDataURL('image/jpeg',0.82); showPreview(uploadedImageBase64);
+        };
+        img.onerror = () => alert('Não foi possível abrir a imagem.'); img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function useSampleImage() {
+      const svgDemo = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200">
+        <rect width="320" height="200" fill="#f3d4d4"/>
+        <ellipse cx="160" cy="105" rx="115" ry="65" fill="#d97b84" stroke="#6b0505" stroke-width="3"/>
+        <path d="M125 90 Q160 72 195 95 Q190 125 155 122 Q120 118 125 90 Z" fill="#fff8f8" stroke="#a4161a" stroke-width="2" stroke-dasharray="4 2"/>
+        <text x="160" y="185" font-family="sans-serif" font-size="11" fill="#6b0505" text-anchor="middle" font-weight="bold">Imagem Esquemática de Demonstração (OralNeed)</text>
+      </svg>`;
+      uploadedImageBase64 = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgDemo)));
+      showPreview(uploadedImageBase64);
+    }
+
+    function showPreview(src) {
+      document.getElementById('upload-placeholder').classList.add('hidden');
+      document.getElementById('preview-container').classList.remove('hidden');
+      document.getElementById('photo-preview').src = src;
+    }
+
+    function removeImage(e) {
+      e.stopPropagation();
+      uploadedImageBase64 = null;
+      document.getElementById('lesion-photo').value = '';
+      document.getElementById('preview-container').classList.add('hidden');
+      document.getElementById('upload-placeholder').classList.remove('hidden');
+    }
+
+    // Generate Clinical Report
+    async function generateReport() {
+      document.getElementById('triage-form-container').classList.add('hidden');
+      document.getElementById('ai-loading').classList.remove('hidden');
+      document.getElementById('report-container').classList.add('hidden');
+      populateReportData();
+      document.getElementById('ai-image-report').classList.add('hidden');
+      try {
+        if (uploadedImageBase64 && !uploadedImageBase64.startsWith('data:image/svg+xml')) {
+          const answers = collectTriageAnswers();
+          const response = await fetch('/.netlify/functions/analyze-image', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ image: uploadedImageBase64, answers }) });
+          const payload = await response.json();
+          if (!response.ok) throw new Error(payload.error || 'Falha na análise de imagem');
+          document.getElementById('ai-image-result').textContent = payload.analysis || 'Análise indisponível.';
+          document.getElementById('ai-image-report').classList.remove('hidden');
+        } else {
+          document.getElementById('ai-image-result').textContent = uploadedImageBase64 ? 'Imagem esquemática de demonstração: não foi enviada para análise visual. Anexe uma fotografia clínica real para habilitar a IA.' : 'Nenhuma fotografia foi anexada. A análise visual por IA não foi realizada.';
+          document.getElementById('ai-image-report').classList.remove('hidden');
+        }
+      } catch (err) {
+        document.getElementById('ai-image-result').textContent = 'A análise visual por IA não foi concluída: ' + err.message + '. O restante do relatório é baseado nas respostas do formulário. Verifique se a API está configurada no servidor.';
+        document.getElementById('ai-image-report').classList.remove('hidden');
+      } finally {
+        document.getElementById('ai-loading').classList.add('hidden');
+        document.getElementById('report-container').classList.remove('hidden');
+      }
+    }
+
+    function collectTriageAnswers() {
+      const checked = name => Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(x=>x.value);
+      return {
+        location: checked('localizacao').concat(document.getElementById('loc-custom').value.trim()).filter(Boolean),
+        morphology: checked('aspecto').concat(document.getElementById('aspecto-custom').value.trim()).filter(Boolean),
+        duration: checked('tempo'), symptoms: checked('sintomas').concat(document.getElementById('sintomas-custom').value.trim()).filter(Boolean),
+        risks: checked('riscos').concat(document.getElementById('riscos-custom').value.trim()).filter(Boolean)
+      };
+    }
+
+    function populateReportData() {
+      // Collect inputs
+      const locs = Array.from(document.querySelectorAll('input[name="localizacao"]:checked')).map(i => i.value);
+      const locCustom = document.getElementById('loc-custom').value.trim();
+      if (locCustom) locs.push(locCustom);
+
+      const aspectoRadio = document.querySelector('input[name="aspecto"]:checked');
+      const aspectoCustom = document.getElementById('aspecto-custom').value.trim();
+      let aspectoList = [];
+      if (aspectoRadio) aspectoList.push(aspectoRadio.value);
+      if (aspectoCustom) aspectoList.push(aspectoCustom);
+
+      const tempoRadio = document.querySelector('input[name="tempo"]:checked');
+      const tempoVal = tempoRadio ? tempoRadio.value : 'Não informado';
+
+      const sintomas = Array.from(document.querySelectorAll('input[name="sintomas"]:checked')).map(i => i.value);
+      const sintomasCustom = document.getElementById('sintomas-custom').value.trim();
+      if (sintomasCustom) sintomas.push(sintomasCustom);
+
+      const riscos = Array.from(document.querySelectorAll('input[name="riscos"]:checked')).map(i => i.value);
+      const riscosCustom = document.getElementById('riscos-custom').value.trim();
+      if (riscosCustom) riscos.push(riscosCustom);
+
+      const paciente = document.getElementById('paciente-nome').value.trim() || 'Não identificado';
+
+      // Populate text fields
+      const now = new Date();
+      document.getElementById('rep-date').textContent = now.toLocaleDateString('pt-BR') + ' às ' + now.toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'});
+      document.getElementById('rep-id').textContent = 'ON-' + Math.floor(100000 + Math.random() * 900000);
+      document.getElementById('rep-paciente').textContent = paciente;
+      document.getElementById('rep-local').textContent = locs.length ? locs.join('; ') : 'Não especificada';
+      document.getElementById('rep-aspecto').textContent = aspectoList.length ? aspectoList.join('; ') : 'Não especificado';
+      document.getElementById('rep-tempo').textContent = tempoVal;
+      document.getElementById('rep-sintomas').textContent = sintomas.length ? sintomas.join('; ') : 'Nenhum sintoma específico relatado';
+      document.getElementById('rep-riscos').textContent = riscos.length ? riscos.join('; ') : 'Nenhum fator de risco informado';
+
+      // Risk Scoring Logic
+      let score = 0;
+      if (tempoVal.includes('15 dias') || tempoVal.includes('Mais de 1 mês')) score += 3;
+      if (locs.some(l => l.includes('língua') || l.includes('Assoalho') || l.includes('Lábio') || l.includes('Palato mole'))) score += 2;
+      if (aspectoList.some(a => a.includes('Eritroplásica') || a.includes('Eritroleucoplásica') || a.includes('Úlcera'))) score += 3;
+      if (aspectoList.some(a => a.includes('Leucoplásica'))) score += 2;
+      if (sintomas.some(s => s.includes('Endurecimento') || s.includes('Linfonodos') || s.includes('Sangramento'))) score += 2;
+      if (riscos.some(r => r.includes('Tabagismo') || r.includes('Etilismo'))) score += 2;
+
+      const box = document.getElementById('rep-priority-box');
+      const badge = document.getElementById('rep-priority-badge');
+      const title = document.getElementById('rep-priority-title');
+      const desc = document.getElementById('rep-priority-desc');
+
+      box.className = 'p-5 rounded-2xl border-l-4 ';
+      if (score >= 6) {
+        box.classList.add('bg-red-50', 'border-[#6b0505]', 'text-red-950');
+        badge.className = 'text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-[#6b0505] text-white';
+        badge.textContent = 'Prioridade Alta • Encaminhamento Urgente';
+        title.textContent = 'Sinais de Alerta Estomatológico Identificados';
+        desc.textContent = 'A combinação de características morfológicas, localização anatômica, tempo de persistência (>15 dias) e/ou fatores de risco exige avaliação prioritária por especialista em Estomatologia ou Cirurgia Bucomaxilofacial.';
+      } else if (score >= 3) {
+        box.classList.add('bg-amber-50', 'border-amber-600', 'text-amber-950');
+        badge.className = 'text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-600 text-white';
+        badge.textContent = 'Prioridade Moderada • Avaliação Recomendada';
+        title.textContent = 'Alteração Mucosa com Indicação de Acompanhamento Clínico';
+        desc.textContent = 'Recomenda-se consulta odontológica presencial para exame clínico detalhado, eliminação de possíveis fatores traumáticos locais e acompanhamento rigoroso da regressão.';
+      } else {
+        box.classList.add('bg-emerald-50', 'border-emerald-600', 'text-emerald-950');
+        badge.className = 'text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-600 text-white';
+        badge.textContent = 'Baixo Risco Aparente • Monitoramento';
+        title.textContent = 'Sem Sinais Críticos Imediatos Relatados';
+        desc.textContent = 'A triagem não identificou sinais de alerta pelos dados preenchidos, mas isso não exclui doença. Procure avaliação odontológica se a lesão persistir, mudar, causar sintomas ou se houver preocupação.';
+      }
+
+      // Differential Hypotheses
+      const hipList = document.getElementById('rep-hipoteses');
+      hipList.innerHTML = '';
+      const oldDisclaimer = hipList.parentElement.querySelector('.triage-disclaimer');
+      if (oldDisclaimer) oldDisclaimer.remove();
+      const hypotheses = [];
+
+      const aspStr = aspectoList.join(' ');
+      if (aspStr.includes('Leucoplásica')) {
+        hypotheses.push('<strong>Leucoplasia Oral:</strong> Desordem potencialmente maligna caracterizada por placa branca não destacável; requer diagnóstico de exclusão e avaliação histopatológica.');
+        hypotheses.push('<strong>Queratose Friccional / Líquen Plano Oral:</strong> Diagnósticos diferenciais frequentes associados a atrito mecânico crônico ou padrão imunomediado.');
+      }
+      if (aspStr.includes('Eritroplásica') || aspStr.includes('Eritroleucoplásica')) {
+        hypotheses.push('<strong>Eritroplasia / Eritroleucoplasia:</strong> Lesões vermelhas ou mistas com elevado potencial de displasia epitelial; biópsia fortemente indicada.');
+      }
+      if (aspStr.includes('Úlcera')) {
+        hypotheses.push('<strong>Carcinoma Espinocelular (CEC):</strong> Principal diagnóstico diferencial para úlceras persistentes (>15 dias) com bordas elevadas ou base indurada.');
+        hypotheses.push('<strong>Úlcera Traumática Crônica:</strong> Avaliar relação direta com próteses mal adaptadas ou bordas dentárias cortantes.');
+      }
+      if (aspStr.includes('destacável')) {
+        hypotheses.push('<strong>Candidíase Pseudomembranosa:</strong> Infecção fúngica superficial cuja placa branca destaca-se à raspagem.');
+      }
+      if (hypotheses.length === 0) {
+        hypotheses.push('<strong>Avaliação Estomatológica Geral:</strong> Necessária correlação clínica presencial (inspeção e palpação) para definição diagnóstica precisa.');
+      }
+
+      hypotheses.forEach(h => {
+        const li = document.createElement('li');
+        li.innerHTML = h;
+        hipList.appendChild(li);
+      });
+      // Explicitly identify this as a rule-based report, not an AI/photo diagnosis.
+      const disclaimer = document.createElement('p');
+      disclaimer.className = 'triage-disclaimer mt-4 text-sm font-semibold text-amber-800';
+      disclaimer.textContent = 'A classificação de prioridade é orientativa. A análise visual por IA, quando disponível, é probabilística e não constitui diagnóstico nem substitui exame presencial, palpação ou biópsia.';
+      hipList.parentElement.appendChild(disclaimer);
+
+      // Image in Report
+      const imgBox = document.getElementById('rep-image-box');
+      if (uploadedImageBase64) {
+        imgBox.innerHTML = `<img src="${uploadedImageBase64}" alt="Registro da lesão" class="max-h-44 rounded-xl border border-stone-300 object-contain">`;
+      } else {
+        imgBox.innerHTML = `<p class="text-xs text-stone-400 italic py-8">Nenhuma fotografia anexada na Etapa 5.</p>`;
+      }
+    }
+
+    function resetTriage() {
+      document.getElementById('report-container').classList.add('hidden');
+      document.getElementById('triage-form-container').classList.remove('hidden');
+      document.querySelectorAll('#triage-form-container input[type=checkbox], #triage-form-container input[type=radio').forEach(el => { el.checked = false; });
+      document.querySelectorAll('#triage-form-container input[type=text], #triage-form-container textarea').forEach(el => { el.value = ''; });
+      document.querySelectorAll('.option-card.selected').forEach(el => el.classList.remove('selected'));
+      ['loc-custom','aspecto-custom','sintomas-custom','riscos-custom'].forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
+      removeImage({stopPropagation(){}});
+      if (currentStep !== 1) changeStep(1-currentStep);
+      document.getElementById('ai-loading').classList.add('hidden');
+    }
+
+    function copyReportText() {
+      const local = document.getElementById('rep-local').textContent;
+      const aspecto = document.getElementById('rep-aspecto').textContent;
+      const tempo = document.getElementById('rep-tempo').textContent;
+      const sintomas = document.getElementById('rep-sintomas').textContent;
+      const riscos = document.getElementById('rep-riscos').textContent;
+      const prio = document.getElementById('rep-priority-badge').textContent;
+
+      const text = `RELATÓRIO DE TRIAGEM ORALNEED
+Classificação: ${prio}
+Localização: ${local}
+Aspecto: ${aspecto}
+Evolução: ${tempo}
+Sintomas: ${sintomas}
+Fatores de Risco: ${riscos}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => alert('Resumo clínico copiado para a área de transferência!')).catch(() => fallbackCopy(text));
+      } else fallbackCopy(text);
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea'); ta.value = text; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); alert('Resumo clínico copiado para a área de transferência!'); } catch(err) { alert('Não foi possível copiar automaticamente. Selecione e copie o texto do relatório.'); }
+      ta.remove();
+    }
+
+    // Atlas Filter
+    function filterAtlas(category, clickedButton) {
+      document.querySelectorAll('.atlas-filter').forEach(btn => {
+        btn.classList.remove('bg-bordo', 'text-white');
+        btn.classList.add('bg-stone-200', 'text-stone-700');
+      });
+      if (clickedButton) {
+        clickedButton.classList.add('bg-bordo', 'text-white');
+        clickedButton.classList.remove('bg-stone-200', 'text-stone-700');
+      }
+
+      document.querySelectorAll('.atlas-card').forEach(card => {
+        if (category === 'all' || card.dataset.risk === category) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    }
+
+    // Autoexame Progress
+    function updateExamProgress() {
+      const checks = document.querySelectorAll('.exam-check');
+      const checkedCount = Array.from(checks).filter(c => c.checked).length;
+      document.getElementById('exam-counter').textContent = `${checkedCount} / ${checks.length}`;
+    }
+  </script>
+</body>
+</html>
